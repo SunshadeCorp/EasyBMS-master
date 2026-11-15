@@ -229,6 +229,8 @@ class SlaveCommunicator:
         self._mqtt_client.subscribe('master/core/config/balancing_enabled/set')
         self._mqtt_client.subscribe('master/core/config/balancing_ignore_slaves/set')
         self._mqtt_client.publish('master/core/available', 'online', retain=True)
+        self._mqtt_client.publish(topic='master/can/limits/max_voltage/set', payload=f'{self._battery_system.cells_total * BatteryCell.soc_to_voltage(1.0)}')
+        self._mqtt_client.publish(topic='master/can/limits/min_voltage/set', payload=f'{self._battery_system.cells_total * BatteryCell.soc_to_voltage(0.0)}')
         self.send_limits()
 
     def _handle_cell_message(self, topic, battery_module: BatteryModule, payload):

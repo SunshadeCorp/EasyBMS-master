@@ -32,14 +32,14 @@ class BatterySystem:
     def __init__(self, number_of_modules: int, number_of_serial_cells: int) -> None:
         assert 1 <= number_of_modules <= 16
 
-        cells_total = number_of_modules * number_of_serial_cells
+        self.cells_total = number_of_modules * number_of_serial_cells
         self.voltage_limits = MeasurementLimits()
         self.voltage_limits.implausible_lower = self.LOWER_VOLTAGE_LIMIT_IMPLAUSIBLE
         self.voltage_limits.implausible_upper = self.UPPER_VOLTAGE_LIMIT_IMPLAUSIBLE
-        self.voltage_limits.critical_lower = cells_total * BatteryCell.LOWER_VOLTAGE_LIMIT_CRITICAL
-        self.voltage_limits.critical_upper = cells_total * BatteryCell.UPPER_VOLTAGE_LIMIT_CRITICAL
-        self.voltage_limits.warning_lower = cells_total * BatteryCell.LOWER_VOLTAGE_LIMIT_WARNING
-        self.voltage_limits.warning_upper = cells_total * BatteryCell.UPPER_VOLTAGE_LIMIT_WARNING
+        self.voltage_limits.critical_lower = self.cells_total * BatteryCell.LOWER_VOLTAGE_LIMIT_CRITICAL
+        self.voltage_limits.critical_upper = self.cells_total * BatteryCell.UPPER_VOLTAGE_LIMIT_CRITICAL
+        self.voltage_limits.warning_lower = self.cells_total * BatteryCell.LOWER_VOLTAGE_LIMIT_WARNING
+        self.voltage_limits.warning_upper = self.cells_total * BatteryCell.UPPER_VOLTAGE_LIMIT_WARNING
 
         self.voltage: Measurement = Measurement(self, self.voltage_limits)
         self.current: Measurement = Measurement(self, self.current_limits, 0)
