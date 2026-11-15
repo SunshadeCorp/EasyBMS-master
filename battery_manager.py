@@ -76,13 +76,13 @@ class BatteryManager:
         cells: BatteryCellList = self.battery_system.cells()
         lowest_voltage: float = cells.lowest_voltage()
         highest_voltage: float = cells.highest_voltage()
-        if lowest_voltage <= BatteryCell.soc_to_voltage(0.05) and self.discharge_allowed():
+        if lowest_voltage <= BatteryCell.LOWER_VOLTAGE_LIMIT_WARNING and self.discharge_allowed():
             self.slave_communicator.send_discharge_limit(allow_discharge=False)
         elif lowest_voltage >= BatteryCell.soc_to_voltage(0.10) and not self.discharge_allowed():
             self.slave_communicator.send_discharge_limit(allow_discharge=True)
-        if (min_temp < -40.0 or highest_voltage >= BatteryCell.soc_to_voltage(0.98)) and self.charge_allowed():
+        if (min_temp < -40.0 or highest_voltage >= BatteryCell.UPPER_VOLTAGE_LIMIT_WARNING) and self.charge_allowed():
             self.slave_communicator.send_charge_limit(allow_charge=False)
-        elif min_temp >= -40.0 and highest_voltage <= BatteryCell.soc_to_voltage(0.95) and not self.charge_allowed():
+        elif min_temp >= -40.0 and highest_voltage <= BatteryCell.soc_to_voltage(1.0) and not self.charge_allowed():
             self.slave_communicator.send_charge_limit(allow_charge=True)
 
     def check_cell_voltage_times(self):
