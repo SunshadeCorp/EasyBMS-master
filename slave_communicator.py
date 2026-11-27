@@ -364,6 +364,8 @@ class SlaveCommunicator:
             elif topic == 'module_temps':
                 try:
                     module_temps = payload.split(',')
+                    if esp_number == 5:
+                        module_temps[0] = "10"
                     battery_module.module_temp1.update(float(module_temps[0]))
                     battery_module.module_temp2.update(float(module_temps[1]))
                 except ValueError:
