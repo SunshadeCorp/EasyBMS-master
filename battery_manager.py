@@ -13,10 +13,11 @@ class BatteryManager:
     ESP_TIMEOUT_WARNING_SECONDS: int = 60
     ESP_TIMEOUT_CRITICAL_SECONDS: int = 120 * 60
 
-    def __init__(self, battery_system: BatterySystem, slave_communicator: SlaveCommunicator) -> None:
+    def __init__(self, battery_system: BatterySystem, slave_communicator: SlaveCommunicator, max_current: int) -> None:
         self.battery_system: BatterySystem = battery_system
         self.slave_communicator: SlaveCommunicator = slave_communicator
         self.balancer = BatterySystemBalancer(battery_system, slave_communicator)
+        self.max_current = max_current
 
         # Register battery system event handlers
         self.battery_system.voltage.event.on_critical += self.on_critical_battery_system_voltage
@@ -79,11 +80,11 @@ class BatteryManager:
         if lowest_voltage <= BatteryCell.LOWER_VOLTAGE_LIMIT_WARNING and self.discharge_allowed():
             self.slave_communicator.send_discharge_limit(allow_discharge=False)
         elif lowest_voltage >= BatteryCell.soc_to_voltage(0.10) and not self.discharge_allowed():
-            self.slave_communicator.send_discharge_limit(allow_discharge=True)
+            self.slave_communicator.send_discharge_limit(allow_discharge=True, limit=self.max_current)
         if (min_temp < -40.0 or highest_voltage >= BatteryCell.UPPER_VOLTAGE_LIMIT_WARNING) and self.charge_allowed():
             self.slave_communicator.send_charge_limit(allow_charge=False)
         elif min_temp >= -40.0 and highest_voltage <= BatteryCell.soc_to_voltage(1.0) and not self.charge_allowed():
-            self.slave_communicator.send_charge_limit(allow_charge=True)
+            self.slave_communicator.send_charge_limit(allow_charge=True, limit=self.max_current)
 
     def check_cell_voltage_times(self):
         timeout_cells = list(self.battery_system.cells().with_voltage_older_than(self.ESP_TIMEOUT_CRITICAL_SECONDS))

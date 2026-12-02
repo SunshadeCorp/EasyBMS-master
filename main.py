@@ -41,7 +41,7 @@ if __name__ == '__main__':
     scheduler = sched.scheduler()
     battery_system = BatterySystem(config['number_of_battery_modules'], config['number_of_serial_cells'])
     slave_communicator = SlaveCommunicator(config, battery_system)
-    battery_manager = BatteryManager(battery_system, slave_communicator)
+    battery_manager = BatteryManager(battery_system, slave_communicator, config['current_max_ampere'])
 
     scheduler.enter(delay=0, priority=1, action=heartbeat_task)
     scheduler.enter(delay=20, priority=1, action=balance_task)

@@ -4,3 +4,5 @@ mqtt_ssl: false
 
 number_of_battery_modules: 12
 number_of_serial_cells: 12
+
+current_max_ampere: 0

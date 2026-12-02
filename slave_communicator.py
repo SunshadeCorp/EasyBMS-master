@@ -255,13 +255,13 @@ class SlaveCommunicator:
             ignore_slaves_string = ','.join(str(i) for i in ignore_slaves)
         self._mqtt_client.publish('master/core/config/balancing_ignore_slaves', ignore_slaves_string, retain=True)
 
-    def send_charge_limit(self, allow_charge: bool):
-        topic: str = 'reset' if allow_charge else 'set'
-        self._mqtt_client.publish(topic=f'master/can/limits/max_charge_current/{topic}', payload='0')
+    def send_charge_limit(self, allow_charge: bool, limit = 0):
+        topic: str = 'reset' if (allow_charge and limit == 0) else 'set'
+        self._mqtt_client.publish(topic=f'master/can/limits/max_charge_current/{topic}', payload=f'{limit}')
 
-    def send_discharge_limit(self, allow_discharge: bool):
-        topic: str = 'reset' if allow_discharge else 'set'
-        self._mqtt_client.publish(topic=f'master/can/limits/max_discharge_current/{topic}', payload='0')
+    def send_discharge_limit(self, allow_discharge: bool, limit = 0):
+        topic: str = 'reset' if (allow_discharge and limit == 0) else 'set'
+        self._mqtt_client.publish(topic=f'master/can/limits/max_discharge_current/{topic}', payload=f'{limit}')
 
     @staticmethod
     def _topic_extract_id(topic: str) -> (str, str,):
