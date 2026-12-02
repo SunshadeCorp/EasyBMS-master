@@ -45,6 +45,7 @@ class SlaveCommunicator:
         self._mqtt_client.loop_start()
         self.start_time = time.time()
         self.first_connect = True
+        self._voltage_measure_valid = False
 
     def set_ha_discovery(self):
         @dataclass(frozen=True, slots=True)
@@ -378,11 +379,15 @@ class SlaveCommunicator:
             elif msg.topic == 'esp-total/total_voltage':
                 try:
                     self._battery_system.voltage.update(float(payload))
+                    self._voltage_measure_valid = True
                 except ValueError:
                     print(f'{msg.topic} >{payload}< bad data', flush=True)
             elif msg.topic == 'esp-total/total_current':
                 try:
                     self._battery_system.current.update(float(payload))
+
+                    if self._voltage_measure_valid == False:
+                        self._battery_system.voltage.update(self._battery_system.calculated_voltage())
                 except ValueError:
                     print(f'{msg.topic} >{payload}< bad data', flush=True)
             elif msg.topic.startswith('master/can/limits/'):
